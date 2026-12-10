@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "LeaderboardPlayer": {
+      "title": "LeaderboardPlayer",
+      "description": "Public knight leaderboard profile with combat statistics (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Knight display name shown in the leaderboard and lobby."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest arena run score achieved."
+        },
+        "totalKills": {
+          "type": "integer",
+          "description": "Total enemy knights defeated across runs."
+        },
+        "highestArena": {
+          "type": "integer",
+          "description": "Highest arena index reached (0..8)."
+        },
+        "duelWins": {
+          "type": "integer",
+          "description": "Total online duel victories."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the player profile is visible on the shared leaderboard."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last stats update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "bestScore",
+        "totalKills",
+        "highestArena",
+        "duelWins",
+        "isPublic",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardPlayer"
+      },
+      "description": "Shared public leaderboard entries keyed by authenticated player UID."
+    }
+  }
+}

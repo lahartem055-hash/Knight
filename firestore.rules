@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidLeaderboardPlayer(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'bestScore',
+          'totalKills',
+          'highestArena',
+          'duelWins',
+          'isPublic',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'bestScore',
+          'totalKills',
+          'highestArena',
+          'duelWins',
+          'isPublic',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 24
+        && data.bestScore is int
+        && data.bestScore >= 0
+        && data.bestScore <= 100000000
+        && data.totalKills is int
+        && data.totalKills >= 0
+        && data.totalKills <= 10000000
+        && data.highestArena is int
+        && data.highestArena >= 0
+        && data.highestArena <= 8
+        && data.duelWins is int
+        && data.duelWins >= 0
+        && data.duelWins <= 1000000
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /players/{playerId} {
+      allow get: if isValidId(playerId)
+        && ((isSignedIn() && playerId == request.auth.uid)
+          || (resource != null && existing().isPublic == true));
+      allow list: if existing().isPublic == true;
+      allow create: if isVerifiedUser()
+        && isValidId(playerId)
+        && playerId == request.auth.uid
+        && isValidLeaderboardPlayer(incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(playerId)
+        && playerId == request.auth.uid
+        && isValidLeaderboardPlayer(incoming())
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'bestScore',
+          'totalKills',
+          'highestArena',
+          'duelWins',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Залізна Арена",
+  "description": "Двовимірна бойова гра про лицаря з камерою згори: арени з перешкодами, хвилі ворожих лицарів та 10 бойових атак.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
